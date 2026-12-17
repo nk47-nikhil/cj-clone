@@ -1,15 +1,8 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Home,
   Search,
   Globe2,
-  ShoppingBag,
-  ShoppingCart,
-  ClipboardList,
-  Headphones,
-  Link2,
-  UserCog,
   Bell,
   HelpCircle,
   Camera,
@@ -21,14 +14,25 @@ import {
   Warehouse,
   Zap
 } from 'lucide-react';
+import {
+  CjHomeIcon,
+  CjSourceIcon,
+  CjCommunityIcon,
+  CjProductsIcon,
+  CjCartIcon,
+  CjOrdersIcon,
+  CjServiceIcon,
+  CjAuthIcon,
+  CjMyCjIcon
+} from '../components/SidebarIcons';
 
 const NAV_ITEMS = [
-  { key: 'home', label: 'Home', path: '/home', icon: Home, submenu: [] },
+  { key: 'home', label: 'Home', path: '/home', icon: CjHomeIcon, submenu: [] },
   {
     key: 'source',
     label: 'Source',
     path: '/home',
-    icon: Search,
+    icon: CjSourceIcon,
     submenu: [
       { label: 'Products', path: '/home' },
       { label: 'Factories', path: '/home' },
@@ -41,7 +45,7 @@ const NAV_ITEMS = [
     key: 'community',
     label: 'Community',
     path: '/home',
-    icon: Globe2,
+    icon: CjCommunityIcon,
     submenu: [
       { label: 'Agents', path: '/home' },
       { label: 'Mentors', path: '/home' },
@@ -52,7 +56,7 @@ const NAV_ITEMS = [
     key: 'my-products',
     label: 'My Products',
     path: '/home',
-    icon: ShoppingBag,
+    icon: CjProductsIcon,
     submenu: [
       { label: 'Favorite Products', path: '/home' },
       { label: 'Store Products', path: '/home' },
@@ -61,12 +65,12 @@ const NAV_ITEMS = [
       { label: 'Customization', path: '/home' }
     ]
   },
-  { key: 'cart', label: 'Cart', path: '/orders?status=awaiting_payment', icon: ShoppingCart, submenu: [] },
+  { key: 'cart', label: 'Cart', path: '/orders?status=awaiting_payment', icon: CjCartIcon, submenu: [] },
   {
     key: 'orders',
     label: 'Orders',
     path: '/orders',
-    icon: ClipboardList,
+    icon: CjOrdersIcon,
     submenu: [
       { label: 'Store Orders', path: '/orders?status=imported' },
       { label: 'Sample Orders', path: '/orders?status=all' },
@@ -81,7 +85,7 @@ const NAV_ITEMS = [
     key: 'service',
     label: 'Service',
     path: '/home',
-    icon: Headphones,
+    icon: CjServiceIcon,
     submenu: [
       { label: 'Subscribe Service', path: '/home' },
       { label: '3PL Fulfillment', path: '/home' }
@@ -91,14 +95,14 @@ const NAV_ITEMS = [
     key: 'authorization',
     label: 'Authorization',
     path: '/orders',
-    icon: Link2,
+    icon: CjAuthIcon,
     submenu: [{ label: 'Install App (Shopify)', path: '/orders' }]
   },
   {
     key: 'my-cj',
     label: 'My CJ',
     path: '/home',
-    icon: UserCog,
+    icon: CjMyCjIcon,
     submenu: [
       { label: 'Settings', path: '/home' },
       { label: 'Wallet', path: '/home' },
