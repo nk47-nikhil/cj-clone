@@ -147,23 +147,35 @@ export default function MainLayout({
 
         {!isOrdersPage ? (
             <div className="cj-header-left">
-              <div className="cj-split-pills">
-                <button
-                  type="button"
-                  className="cj-pill-global"
-                  onClick={() => onWarehouseFilter?.('China Warehouse')}
-                >
-                  <Warehouse size={16} />
-                  <span>Global<br />Products</span>
-                </button>
-                <button
-                  type="button"
-                  className="cj-pill-ready"
-                  onClick={() => onWarehouseFilter?.('US Warehouse')}
-                >
-                  <Zap size={16} />
-                  <span>Ready<br />to Ship</span>
-                </button>
+              <div className="cj-split-pills-wrap">
+                <div className="cj-split-pills">
+                  <button
+                    type="button"
+                    className="cj-pill-global"
+                    onClick={() => onWarehouseFilter?.('China Warehouse')}
+                  >
+                    <svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4 12L14 4.5L24 12" />
+                      <path d="M6.5 10.5V22.5H12.5" />
+                      <rect x="9" y="17.5" width="2.2" height="2.2" fill="currentColor" stroke="none" />
+                      <rect x="9" y="20.5" width="2.2" height="2.2" fill="currentColor" stroke="none" />
+                      <rect x="12" y="20.5" width="2.2" height="2.2" fill="currentColor" stroke="none" />
+                      <circle cx="19.5" cy="18.5" r="4.8" />
+                      <path d="M16.5 16.5c1.2.6 1.5 2 0.8 3.4M22 16c-1 .8-1.2 2.4-.2 3.8" strokeWidth="1.4" />
+                    </svg>
+                    <span>Global<br />Products</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="cj-pill-ready"
+                    onClick={() => onWarehouseFilter?.('US Warehouse')}
+                  >
+                    <svg width="20" height="22" viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polygon points="13 2 4 14 11 14 10 24 20 11 13 11 13 2" />
+                    </svg>
+                    <span>Ready<br />to Ship</span>
+                  </button>
+                </div>
               </div>
               <form
                 className="cj-search-box"
