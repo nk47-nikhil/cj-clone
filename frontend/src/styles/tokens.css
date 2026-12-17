@@ -1,0 +1,37 @@
+:root {
+  /* CJ Brand & Surface Colors */
+  --cj-orange: #ff7700;
+  --cj-orange-hover: #e86b00;
+  --cj-orange-light: #fff3e6;
+  --cj-orange-grad: linear-gradient(90deg, #ff7700 0%, #ff9a2e 100%);
+  --cj-red-pill: linear-gradient(90deg, #a61b1b 0%, #d9381e 100%);
+
+  /* Dark Filter & Table Surfaces (exact CJ CSS variables) */
+  --search-bar-bg: #3a3b42;
+  --search-bar-input-bg: #494a52;
+  --search-bar-split-line: #555555;
+  --rc-table-first-header-bg: #3a3b42;
+  --rc-table-first-header-font: #ffffff;
+  --rc-table-head-check-box-bg: #ffffff;
+  --rc-table-body-check-box-bg: #3a3b42;
+
+  /* Sidebar & Page Backgrounds */
+  --cj-sidebar-w: 65px;
+  --cj-header-h: 60px;
+  --cj-sidebar-bg: linear-gradient(180deg, #fff5eb 0%, #fff1e5 100%);
+  --cj-page-bg: #f5f6f8;
+  --cj-card-bg: #ffffff;
+  --cj-border: #ebedf0;
+  --cj-text: #1f2329;
+  --cj-text-secondary: #646a73;
+  --cj-text-muted: #8f959e;
+
+  /* Radii & Shadows */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-card: 0 1px 4px rgba(15, 23, 42, 0.04);
+  --shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.14);
+
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}

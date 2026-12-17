@@ -1,0 +1,403 @@
+import React, { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  Home,
+  Search,
+  Globe2,
+  ShoppingBag,
+  ShoppingCart,
+  ClipboardList,
+  Headphones,
+  Link2,
+  UserCog,
+  Bell,
+  HelpCircle,
+  Camera,
+  Volume2,
+  CalendarCheck2,
+  Clapperboard,
+  ChevronDown,
+  MessageSquareText,
+  Warehouse,
+  Zap
+} from 'lucide-react';
+
+const NAV_ITEMS = [
+  { key: 'home', label: 'Home', path: '/home', icon: Home, submenu: [] },
+  {
+    key: 'source',
+    label: 'Source',
+    path: '/home',
+    icon: Search,
+    submenu: [
+      { label: 'Products', path: '/home' },
+      { label: 'Factories', path: '/home' },
+      { label: 'Brands', path: '/home' },
+      { label: 'Sourcing', path: '/home' },
+      { label: 'Stores', path: '/home' }
+    ]
+  },
+  {
+    key: 'community',
+    label: 'Community',
+    path: '/home',
+    icon: Globe2,
+    submenu: [
+      { label: 'Agents', path: '/home' },
+      { label: 'Mentors', path: '/home' },
+      { label: 'Elites', path: '/home' }
+    ]
+  },
+  {
+    key: 'my-products',
+    label: 'My Products',
+    path: '/home',
+    icon: ShoppingBag,
+    submenu: [
+      { label: 'Favorite Products', path: '/home' },
+      { label: 'Store Products', path: '/home' },
+      { label: 'My Inventory', path: '/home' },
+      { label: 'Packaging', path: '/home' },
+      { label: 'Customization', path: '/home' }
+    ]
+  },
+  { key: 'cart', label: 'Cart', path: '/orders?status=awaiting_payment', icon: ShoppingCart, submenu: [] },
+  {
+    key: 'orders',
+    label: 'Orders',
+    path: '/orders',
+    icon: ClipboardList,
+    submenu: [
+      { label: 'Store Orders', path: '/orders?status=imported' },
+      { label: 'Sample Orders', path: '/orders?status=all' },
+      { label: 'Wholesale Orders', path: '/orders?status=all' },
+      { label: 'Inventory Orders', path: '/orders?status=all' },
+      { label: 'Order Fulfillment', path: '/orders?status=processing' },
+      { label: 'Undelivered Orders', path: '/orders?status=abnormal' },
+      { label: 'Disputes', path: '/orders?status=closed' }
+    ]
+  },
+  {
+    key: 'service',
+    label: 'Service',
+    path: '/home',
+    icon: Headphones,
+    submenu: [
+      { label: 'Subscribe Service', path: '/home' },
+      { label: '3PL Fulfillment', path: '/home' }
+    ]
+  },
+  {
+    key: 'authorization',
+    label: 'Authorization',
+    path: '/orders',
+    icon: Link2,
+    submenu: [{ label: 'Install App (Shopify)', path: '/orders' }]
+  },
+  {
+    key: 'my-cj',
+    label: 'My CJ',
+    path: '/home',
+    icon: UserCog,
+    submenu: [
+      { label: 'Settings', path: '/home' },
+      { label: 'Wallet', path: '/home' },
+      { label: 'Ticket', path: '/home' },
+      { label: 'CJ Prime', path: '/home' },
+      { label: 'Shipping Calculation', path: '/home' },
+      { label: 'Recent Activity', path: '/home' }
+    ]
+  }
+];
+
+export default function MainLayout({
+  children,
+  searchQuery = '',
+  onSearchChange,
+  onSearchSubmit,
+  onWarehouseFilter,
+  notifications = [],
+  unreadCount = 61,
+  toastMessage
+}) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isOrdersPage = location.pathname.startsWith('/orders');
+  const [showNotifs, setShowNotifs] = useState(false);
+  const [showAiChat, setShowAiChat] = useState(false);
+  const [lang, setLang] = useState(isOrdersPage ? 'English' : 'English-USD');
+
+  return (
+    <div className="cj-layout">
+      {/* Full-Width Top Header */}
+      <header className="cj-header">
+        <button
+          type="button"
+          className="cj-logo-btn"
+          title="CJdropshipping Home"
+          onClick={() => navigate('/home')}
+          style={{ background: 'transparent', padding: 0, overflow: 'hidden', boxShadow: 'none' }}
+        >
+          <img src="/images/cj-logo.png" alt="CJdropshipping" style={{ width: 38, height: 38, objectFit: 'contain', borderRadius: 8 }} />
+        </button>
+
+        {!isOrdersPage ? (
+            <div className="cj-header-left">
+              <div className="cj-split-pills">
+                <button
+                  type="button"
+                  className="cj-pill-global"
+                  onClick={() => onWarehouseFilter?.('China Warehouse')}
+                >
+                  <Warehouse size={16} />
+                  <span>Global<br />Products</span>
+                </button>
+                <button
+                  type="button"
+                  className="cj-pill-ready"
+                  onClick={() => onWarehouseFilter?.('US Warehouse')}
+                >
+                  <Zap size={16} />
+                  <span>Ready<br />to Ship</span>
+                </button>
+              </div>
+              <form
+                className="cj-search-box"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  onSearchSubmit?.();
+                }}
+              >
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange?.(e.target.value)}
+                  placeholder="Search winning products by keyword, SKU, 1688/Taobao/Aliexpress URL"
+                  aria-label="Search products"
+                />
+                <button type="button" className="cj-search-cam" title="Visual Search">
+                  <Camera size={19} />
+                </button>
+                <button type="submit" className="cj-search-btn" aria-label="Search">
+                  <Search size={19} />
+                </button>
+                <button
+                  type="button"
+                  className="cj-search-ai-btn"
+                  title="AI Product Search"
+                  onClick={() => setShowAiChat(true)}
+                >
+                  AI+
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div className="cj-header-left">
+              <div className="cj-ticker">
+                <Volume2 size={16} style={{ flexShrink: 0 }} />
+                <span>
+                  Christmas Rush Is Here! Stock Up Locally, Ship Faster &amp; Maximize Your Holiday Sales with CJ Global Warehouses...
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div className="cj-header-right">
+            {isOrdersPage && (
+              <>
+                <button type="button" className="cj-icon-btn" title="Tutorials">
+                  <Clapperboard size={18} />
+                </button>
+                <button type="button" className="cj-icon-btn" title="To-do List">
+                  <CalendarCheck2 size={18} />
+                </button>
+              </>
+            )}
+
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="cj-icon-btn"
+                title="Notifications"
+                onClick={() => setShowNotifs((v) => !v)}
+              >
+                <Bell size={20} />
+                <span className="cj-badge-red">{unreadCount}</span>
+              </button>
+              {showNotifs && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    right: 0,
+                    top: 34,
+                    width: 310,
+                    background: '#fff',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: 10,
+                    boxShadow: 'var(--shadow-popover)',
+                    padding: 12,
+                    zIndex: 70
+                  }}
+                >
+                  <div style={{ fontWeight: 700, marginBottom: 8 }}>Notifications ({unreadCount})</div>
+                  {notifications.slice(0, 3).map((n) => (
+                    <div
+                      key={n.id}
+                      style={{
+                        padding: '8px 0',
+                        borderTop: '1px solid #f2f3f5',
+                        fontSize: 12
+                      }}
+                    >
+                      <div style={{ fontWeight: 600 }}>{n.title}</div>
+                      <div style={{ color: '#646a73', marginTop: 2 }}>{n.message}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button type="button" className="cj-icon-btn" title="Help Center">
+              <HelpCircle size={20} />
+              <ChevronDown size={14} />
+            </button>
+
+            <button
+              type="button"
+              className="cj-icon-btn"
+              onClick={() => setLang((l) => (l === 'English-USD' ? 'English' : 'English-USD'))}
+            >
+              <Globe2 size={19} />
+              <span style={{ fontSize: 13.5 }}>{lang}</span>
+            </button>
+
+            <button
+              type="button"
+              className="cj-avatar-pill"
+              onClick={() => navigate('/home')}
+              title="nishant (CJ5247062)"
+            >
+              <span className="cj-avatar-circle">N</span>
+              <ChevronDown size={13} color="#646a73" />
+            </button>
+          </div>
+        </header>
+
+      {/* Left 65px Icon Sidebar (below full-width header) */}
+      <aside className="cj-sidebar" aria-label="Main navigation">
+        <nav className="cj-nav-list">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active =
+              (item.key === 'home' && !isOrdersPage) ||
+              (item.key === 'orders' && isOrdersPage);
+
+            return (
+              <div key={item.key} className="cj-nav-item-wrap">
+                <button
+                  type="button"
+                  className={`cj-nav-item ${active ? 'active' : ''}`}
+                  title={item.label}
+                  aria-label={item.label}
+                  onClick={() => navigate(item.path)}
+                >
+                  <Icon size={22} strokeWidth={1.7} />
+                </button>
+                {item.submenu.length > 0 && (
+                  <div className="cj-nav-submenu">
+                    <div className="cj-nav-submenu-title">{item.label}</div>
+                    {item.submenu.map((sub) => (
+                      <button
+                        key={sub.label}
+                        type="button"
+                        className="cj-nav-sublink"
+                        onClick={() => navigate(sub.path)}
+                      >
+                        <span>{sub.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* Main Content */}
+      <div className="cj-main-wrap">
+        <main style={{ flex: 1 }}>{children}</main>
+      </div>
+
+      {/* Floating AI Assistant */}
+      <button
+        type="button"
+        className="cj-ai-fab"
+        title="CJ AI Assistant"
+        onClick={() => setShowAiChat((v) => !v)}
+      >
+        <MessageSquareText size={20} />
+      </button>
+
+      {showAiChat && (
+        <div
+          style={{
+            position: 'fixed',
+            right: 20,
+            bottom: 120,
+            width: 320,
+            background: '#fff',
+            borderRadius: 12,
+            border: '1px solid #e5e7eb',
+            boxShadow: 'var(--shadow-popover)',
+            zIndex: 80,
+            overflow: 'hidden'
+          }}
+        >
+          <div
+            style={{
+              background: 'var(--cj-orange-grad)',
+              color: '#fff',
+              padding: '12px 14px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontWeight: 700
+            }}
+          >
+            <span>CJ AI Sourcing Assistant</span>
+            <button
+              type="button"
+              onClick={() => setShowAiChat(false)}
+              style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}
+            >
+              ✕
+            </button>
+          </div>
+          <div style={{ padding: 14, fontSize: 12.5, color: '#4b5563' }}>
+            Hi <b>nishant</b>! Ask me to find winning products, check US warehouse stock, or inspect your Store Orders status.
+          </div>
+        </div>
+      )}
+
+      {toastMessage && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 70,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: '#1f2329',
+            color: '#fff',
+            padding: '8px 18px',
+            borderRadius: 8,
+            fontSize: 12.5,
+            zIndex: 120,
+            boxShadow: 'var(--shadow-popover)'
+          }}
+        >
+          {toastMessage}
+        </div>
+      )}
+    </div>
+  );
+}
