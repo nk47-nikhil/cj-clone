@@ -1,6 +1,6 @@
 {
-  "installCommand": "npm install && npm install --prefix frontend",
-  "buildCommand": "npm run build",
+  "installCommand": "npm install && ([ -f frontend/package.json ] && npm install --prefix frontend || true)",
+  "buildCommand": "([ -f frontend/package.json ] && npm run build --prefix frontend || npm run build)",
   "outputDirectory": "frontend/dist",
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
