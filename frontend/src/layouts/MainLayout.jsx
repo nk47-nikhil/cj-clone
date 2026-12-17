@@ -305,7 +305,7 @@ export default function MainLayout({
                   aria-label={item.label}
                   onClick={() => navigate(item.path)}
                 >
-                  <Icon size={22} strokeWidth={1.7} />
+                  <Icon size={26} strokeWidth={1.7} />
                 </button>
                 {item.submenu.length > 0 && (
                   <div className="cj-nav-submenu">
