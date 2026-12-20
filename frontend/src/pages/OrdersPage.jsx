@@ -52,7 +52,7 @@ export default function OrdersPage() {
   const [orderNo, setOrderNo] = useState('');
   const [timeType, setTimeType] = useState('cj_time');
   const [startDate, setStartDate] = useState('2026-09-17');
-  const [endDate, setEndDate] = useState('2026-12-17');
+  const [endDate, setEndDate] = useState('2026-12-20');
   const [shippingMethod, setShippingMethod] = useState('');
   const [storeShippingMethod, setStoreShippingMethod] = useState('');
   const [abnormalType, setAbnormalType] = useState('');
@@ -253,7 +253,7 @@ export default function OrdersPage() {
               {t.hasHelp ? (
                 <HelpCircle size={13} color="#d1d5db" />
               ) : (
-                <span className="cj-count-pill">{counts[t.key] ?? 0}</span>
+                <span className="cj-count-pill">{(counts[t.key] ?? 0).toLocaleString()}</span>
               )}
             </button>
           ))}
@@ -706,6 +706,10 @@ export default function OrdersPage() {
                       <td>
                         <div style={{ fontWeight: 600, color: '#1f2329' }}>{o.store_order_no}</div>
                         <div style={{ color: '#646a73', fontSize: 11.5 }}>{o.cj_order_no}</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
+                          <img src={o.product_image || '/images/prod-grip.png'} alt="" style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', border: '1px solid #e5e7eb' }} />
+                          <span style={{ fontSize: 11, color: '#4b5563', maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.product_title}</span>
+                        </div>
                         <span
                           style={{
                             display: 'inline-block',
