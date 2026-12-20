@@ -63,7 +63,7 @@ export const api = {
       { sql: 'SELECT * FROM cj_user_profile LIMIT 1' },
       { sql: 'SELECT * FROM cj_agents ORDER BY id' },
       { sql: 'SELECT * FROM cj_hot_ads ORDER BY id' },
-      { sql: 'SELECT * FROM cj_products WHERE store_name = ? ORDER BY id', args: [activeStore] },
+      { sql: 'SELECT * FROM cj_products ORDER BY id' },
       { sql: 'SELECT * FROM cj_notifications ORDER BY id DESC' },
       { sql: 'SELECT * FROM cj_store_summary WHERE store_name = ? LIMIT 1', args: [activeStore] }
     ]);
