@@ -135,7 +135,6 @@ export default function MainLayout({
   const [lang, setLang] = useState(isOrdersPage ? 'English' : 'English-USD');
 
   const storeOptions = [
-    { code: 'ALL', name: '', label: 'All Stores', orders: '11,446' },
     { code: 'S1', name: 'Veloce Goods', label: 'Veloce Goods (S1)', orders: '2,392' },
     { code: 'S2', name: 'UrbanNest USA', label: 'UrbanNest USA (S2)', orders: '3,596' },
     { code: 'S3', name: 'PeakStyle Co', label: 'PeakStyle Co (S3)', orders: '5,458' }

@@ -57,60 +57,37 @@ const STATUS_TABS = [
 ];
 
 export const api = {
-  getHome: async (storeName = '') => {
-    const [pRes, cRes, aRes, hRes, prRes, nRes, oRes, sumRes] = await tursoBatch([
+  getHome: async (storeName = 'Veloce Goods') => {
+    const activeStore = storeName || 'Veloce Goods';
+    const [pRes, aRes, hRes, prRes, nRes, sumRes] = await tursoBatch([
       { sql: 'SELECT * FROM cj_user_profile LIMIT 1' },
-      { sql: 'SELECT * FROM cj_checklist_stats LIMIT 1' },
       { sql: 'SELECT * FROM cj_agents ORDER BY id' },
       { sql: 'SELECT * FROM cj_hot_ads ORDER BY id' },
-      { sql: 'SELECT * FROM cj_products ORDER BY id' },
+      { sql: 'SELECT * FROM cj_products WHERE store_name = ? ORDER BY id', args: [activeStore] },
       { sql: 'SELECT * FROM cj_notifications ORDER BY id DESC' },
-      { sql: "SELECT store_name, your_order_time, product_cost, total_cost, status FROM cj_orders WHERE status != 'trash'" },
-      { sql: 'SELECT * FROM cj_store_summary ORDER BY id' }
+      { sql: 'SELECT * FROM cj_store_summary WHERE store_name = ? LIMIT 1', args: [activeStore] }
     ]);
 
-    const today = '2026-12-20';
-    const monthPrefix = '2026-12';
-    let dailyOrders = 0;
-    let dailyTotalAmount = 0;
-    let monthCogs = 0;
-
-    const filteredOrders = oRes.rows.filter((o) => !storeName || o.store_name === storeName);
-    for (const o of filteredOrders) {
-      if (String(o.your_order_time || '').slice(0, 10) === today) {
-        dailyOrders++;
-        dailyTotalAmount += Number(o.total_cost || 0);
-      }
-      if (
-        String(o.your_order_time || '').slice(0, 7) === monthPrefix &&
-        ['pending', 'processing', 'dispatched', 'completed', 'closed'].includes(o.status)
-      ) {
-        monthCogs += Number(o.product_cost || 0);
-      }
-    }
-
-    const storeSummaries = sumRes.rows || [];
-    const activeSummaries = storeSummaries.filter((r) => !storeName || r.store_name === storeName);
-    const totalStoreOrders = activeSummaries.reduce((s, r) => s + Number(r.total_orders || 0), 0);
-    const ratio = storeSummaries.length && totalStoreOrders > 0
-      ? totalStoreOrders / storeSummaries.reduce((s, r) => s + Number(r.total_orders || 0), 0)
-      : 1;
-    const totalSaleEstimate = totalStoreOrders > 0 ? totalStoreOrders * 33.4 : dailyTotalAmount;
-
-    const baseChecklist = cRes.rows[0] || {};
-    const checklist = storeName
-      ? {
-          ...baseChecklist,
-          store_purchases_count: totalStoreOrders,
-          todo_count: activeSummaries.reduce((s, r) => s + Number(r.imported_count || 0), 0),
-          bills_count: activeSummaries.reduce((s, r) => s + Number(r.awaiting_payment_count || 0), 0)
-        }
-      : baseChecklist;
+    const s = sumRes.rows[0] || {};
+    const baseProfile = pRes.rows[0] || {};
 
     return {
-      profile: pRes.rows[0] || null,
-      checklist,
-      stores: storeSummaries,
+      profile: {
+        ...baseProfile,
+        username: activeStore,
+        cj_id: `${s.store_code || 'S1'} · CJ5247062`,
+        level: s.level || baseProfile.level || 'LV1',
+        wallet_balance: Number(s.wallet_balance ?? baseProfile.wallet_balance ?? 0),
+        points: Number(s.points ?? baseProfile.points ?? 0)
+      },
+      checklist: {
+        ticket_count: Number(s.ticket_count ?? 0),
+        disputes_count: Number(s.disputes_count ?? 0),
+        undelivered_count: Number(s.undelivered_count ?? 0),
+        bills_count: Number(s.bills_count ?? 0),
+        store_purchases_count: Number(s.total_orders ?? 0),
+        todo_count: Number(s.imported_count ?? 0)
+      },
       agents: aRes.rows.map((a) => ({ ...a, tags: JSON.parse(a.tags_json || '[]') })),
       hotAds: hRes.rows,
       products: prRes.rows,
@@ -118,11 +95,11 @@ export const api = {
       unreadNotificationCount: 61,
       orderAnalysis: {
         dateLabel: 'Dec. 20, 2026',
-        saleAmount: totalSaleEstimate,
-        dailyOrders: dailyOrders || Math.max(1, Math.round(42 * ratio)),
-        dailyTotalAmount: dailyTotalAmount || Number((1386.4 * ratio).toFixed(2)),
-        dailyAverageAmount: dailyOrders > 0 ? dailyTotalAmount / dailyOrders : 33.01,
-        monthCogs: monthCogs > 0 ? monthCogs * 185 : null
+        saleAmount: Number(s.sale_amount ?? 0),
+        dailyOrders: Number(s.daily_orders ?? 0),
+        dailyTotalAmount: Number(s.daily_total_amount ?? 0),
+        dailyAverageAmount: Number(s.daily_avg_amount ?? 0),
+        monthCogs: s.month_cogs ? Number(s.month_cogs) : null
       }
     };
   },
