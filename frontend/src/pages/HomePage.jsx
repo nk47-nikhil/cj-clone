@@ -80,7 +80,7 @@ const STRATEGY_CARDS = {
   ]
 };
 
-export default function HomePage() {
+export default function HomePage({ selectedStore = '', onSelectStore }) {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [products, setProducts] = useState([]);
@@ -97,11 +97,11 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    api.getHome().then((res) => {
+    api.getHome(selectedStore).then((res) => {
       setData(res);
       setProducts(res.products || []);
     }).catch((err) => showToast(err.message));
-  }, []);
+  }, [selectedStore]);
 
   const handleSearch = async () => {
     try {
@@ -172,6 +172,8 @@ export default function HomePage() {
       notifications={data?.notifications || []}
       unreadCount={data?.unreadNotificationCount ?? 61}
       toastMessage={toast}
+      selectedStore={selectedStore}
+      onSelectStore={onSelectStore}
     >
       <div className="cj-home-wrap">
         <div className="cj-home-grid">

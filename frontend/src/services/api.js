@@ -57,7 +57,7 @@ const STATUS_TABS = [
 ];
 
 export const api = {
-  getHome: async () => {
+  getHome: async (storeName = '') => {
     const [pRes, cRes, aRes, hRes, prRes, nRes, oRes, sumRes] = await tursoBatch([
       { sql: 'SELECT * FROM cj_user_profile LIMIT 1' },
       { sql: 'SELECT * FROM cj_checklist_stats LIMIT 1' },
@@ -65,7 +65,7 @@ export const api = {
       { sql: 'SELECT * FROM cj_hot_ads ORDER BY id' },
       { sql: 'SELECT * FROM cj_products ORDER BY id' },
       { sql: 'SELECT * FROM cj_notifications ORDER BY id DESC' },
-      { sql: "SELECT your_order_time, product_cost, total_cost, status FROM cj_orders WHERE status != 'trash'" },
+      { sql: "SELECT store_name, your_order_time, product_cost, total_cost, status FROM cj_orders WHERE status != 'trash'" },
       { sql: 'SELECT * FROM cj_store_summary ORDER BY id' }
     ]);
 
@@ -75,7 +75,8 @@ export const api = {
     let dailyTotalAmount = 0;
     let monthCogs = 0;
 
-    for (const o of oRes.rows) {
+    const filteredOrders = oRes.rows.filter((o) => !storeName || o.store_name === storeName);
+    for (const o of filteredOrders) {
       if (String(o.your_order_time || '').slice(0, 10) === today) {
         dailyOrders++;
         dailyTotalAmount += Number(o.total_cost || 0);
@@ -88,12 +89,28 @@ export const api = {
       }
     }
 
-    const totalStoreOrders = sumRes.rows.reduce((s, r) => s + Number(r.total_orders || 0), 0);
+    const storeSummaries = sumRes.rows || [];
+    const activeSummaries = storeSummaries.filter((r) => !storeName || r.store_name === storeName);
+    const totalStoreOrders = activeSummaries.reduce((s, r) => s + Number(r.total_orders || 0), 0);
+    const ratio = storeSummaries.length && totalStoreOrders > 0
+      ? totalStoreOrders / storeSummaries.reduce((s, r) => s + Number(r.total_orders || 0), 0)
+      : 1;
     const totalSaleEstimate = totalStoreOrders > 0 ? totalStoreOrders * 33.4 : dailyTotalAmount;
+
+    const baseChecklist = cRes.rows[0] || {};
+    const checklist = storeName
+      ? {
+          ...baseChecklist,
+          store_purchases_count: totalStoreOrders,
+          todo_count: activeSummaries.reduce((s, r) => s + Number(r.imported_count || 0), 0),
+          bills_count: activeSummaries.reduce((s, r) => s + Number(r.awaiting_payment_count || 0), 0)
+        }
+      : baseChecklist;
 
     return {
       profile: pRes.rows[0] || null,
-      checklist: cRes.rows[0] || null,
+      checklist,
+      stores: storeSummaries,
       agents: aRes.rows.map((a) => ({ ...a, tags: JSON.parse(a.tags_json || '[]') })),
       hotAds: hRes.rows,
       products: prRes.rows,
@@ -102,8 +119,8 @@ export const api = {
       orderAnalysis: {
         dateLabel: 'Dec. 20, 2026',
         saleAmount: totalSaleEstimate,
-        dailyOrders: dailyOrders || 42,
-        dailyTotalAmount: dailyTotalAmount || 1386.4,
+        dailyOrders: dailyOrders || Math.max(1, Math.round(42 * ratio)),
+        dailyTotalAmount: dailyTotalAmount || Number((1386.4 * ratio).toFixed(2)),
         dailyAverageAmount: dailyOrders > 0 ? dailyTotalAmount / dailyOrders : 33.01,
         monthCogs: monthCogs > 0 ? monthCogs * 185 : null
       }

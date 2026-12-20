@@ -122,14 +122,24 @@ export default function MainLayout({
   onWarehouseFilter,
   notifications = [],
   unreadCount = 61,
-  toastMessage
+  toastMessage,
+  selectedStore = '',
+  onSelectStore
 }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isOrdersPage = location.pathname.startsWith('/orders');
   const [showNotifs, setShowNotifs] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showAiChat, setShowAiChat] = useState(false);
   const [lang, setLang] = useState(isOrdersPage ? 'English' : 'English-USD');
+
+  const storeOptions = [
+    { code: 'ALL', name: '', label: 'All Stores', orders: '11,446' },
+    { code: 'S1', name: 'Veloce Goods', label: 'Veloce Goods (S1)', orders: '2,392' },
+    { code: 'S2', name: 'UrbanNest USA', label: 'UrbanNest USA (S2)', orders: '3,596' },
+    { code: 'S3', name: 'PeakStyle Co', label: 'PeakStyle Co (S3)', orders: '5,458' }
+  ];
 
   return (
     <div className="cj-layout">
@@ -287,15 +297,78 @@ export default function MainLayout({
               <span style={{ fontSize: 13.5 }}>{lang}</span>
             </button>
 
-            <button
-              type="button"
-              className="cj-avatar-pill"
-              onClick={() => navigate('/home')}
-              title="nishant (CJ5247062)"
-            >
-              <span className="cj-avatar-circle">N</span>
-              <ChevronDown size={13} color="#646a73" />
-            </button>
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="cj-avatar-pill"
+                onClick={() => setShowProfileMenu((v) => !v)}
+                title="Switch Store / Profile"
+              >
+                <span className="cj-avatar-circle">N</span>
+                {selectedStore && (
+                  <span style={{ fontSize: 12.5, fontWeight: 600, color: '#1f2329' }}>
+                    {selectedStore}
+                  </span>
+                )}
+                <ChevronDown size={13} color="#646a73" />
+              </button>
+
+              {showProfileMenu && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    right: 0,
+                    top: 40,
+                    width: 265,
+                    background: '#fff',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: 10,
+                    boxShadow: 'var(--shadow-popover)',
+                    padding: 10,
+                    zIndex: 80
+                  }}
+                >
+                  <div style={{ padding: '4px 8px 8px', borderBottom: '1px solid #f2f3f5', marginBottom: 6 }}>
+                    <div style={{ fontWeight: 700, fontSize: 13.5 }}>nishant</div>
+                    <div style={{ fontSize: 11.5, color: '#8f959e' }}>ID: CJ5247062 · Switch Store</div>
+                  </div>
+
+                  {storeOptions.map((st) => {
+                    const active = selectedStore === st.name;
+                    return (
+                      <button
+                        key={st.code}
+                        type="button"
+                        onClick={() => {
+                          onSelectStore?.(st.name);
+                          setShowProfileMenu(false);
+                        }}
+                        style={{
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '8px 10px',
+                          borderRadius: 7,
+                          border: 'none',
+                          cursor: 'pointer',
+                          background: active ? '#fff3e6' : 'transparent',
+                          color: active ? '#ff7700' : '#1f2329',
+                          fontWeight: active ? 700 : 500,
+                          fontSize: 12.5,
+                          textAlign: 'left'
+                        }}
+                      >
+                        <span>{st.label}</span>
+                        <span style={{ fontSize: 11, color: active ? '#ff7700' : '#8f959e' }}>
+                          {st.orders}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

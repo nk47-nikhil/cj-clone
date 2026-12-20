@@ -36,7 +36,7 @@ const MORE_MENU_ITEMS = [
   'Recheck Fulfillment Location'
 ];
 
-export default function OrdersPage() {
+export default function OrdersPage({ selectedStore = '', onSelectStore }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialStatus = searchParams.get('status') || 'imported';
 
@@ -60,7 +60,7 @@ export default function OrdersPage() {
   const [qtyVal, setQtyVal] = useState('');
   const [excludePackaging, setExcludePackaging] = useState(true);
   const [presaleOnly, setPresaleOnly] = useState(false);
-  const [storeFilter, setStoreFilter] = useState('');
+  const [storeFilter, setStoreFilter] = useState(selectedStore);
   const [warehouseFilter, setWarehouseFilter] = useState('');
   const [countryFilter, setCountryFilter] = useState('');
   const [showCost, setShowCost] = useState(true);
@@ -94,6 +94,10 @@ export default function OrdersPage() {
     setToast(msg);
     setTimeout(() => setToast(''), 2600);
   };
+
+  useEffect(() => {
+    setStoreFilter(selectedStore);
+  }, [selectedStore]);
 
   useEffect(() => {
     const st = searchParams.get('status');
@@ -236,7 +240,7 @@ export default function OrdersPage() {
     .reduce((sum, o) => sum + (o.quantity || 1), 0);
 
   return (
-    <MainLayout toastMessage={toast}>
+    <MainLayout toastMessage={toast} selectedStore={selectedStore} onSelectStore={onSelectStore}>
       {/* DARK #3A3B42 TOP TABS + FILTERS */}
       <section className="cj-orders-dark-panel">
         <div className="cj-status-tabs" role="tablist" aria-label="Order statuses">
